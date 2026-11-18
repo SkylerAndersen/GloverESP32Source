@@ -14,6 +14,9 @@ float voltagesLeftToRight[5];
 // If the fingers left to right are bent, a value of 1 will be stored. Else, 0
 uint32_t sensorData[5];
 
+// Current request index
+uint32_t requestIndex;
+
 // logs sensor data
 void debug() {
 	Serial.print("Sensor data: [");
@@ -27,6 +30,7 @@ void debug() {
 
 // on boot, sets up serial output and calls inits
 void setup() {
+	requestIndex = 0;
 	Serial.begin(BAUDRATE);
 	sensors_init(pinIDsLeftToRight, voltagesLeftToRight, sensorData);
 	communication_init();
@@ -36,6 +40,6 @@ void setup() {
 // runs debug log
 void loop() {
 	sensors_main(pinIDsLeftToRight, voltagesLeftToRight, sensorData);
-	communication_main(sensorData);
+	Payload p = communication_main(sensorData, requestIndex);
 	debug();
 }
