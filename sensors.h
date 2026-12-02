@@ -113,6 +113,7 @@
 #define SENSORS_H
 
 #include <Arduino.h>
+#include "sensor_firmware.h"
 
 
 // ============================================================

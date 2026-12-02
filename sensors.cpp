@@ -59,8 +59,8 @@ constexpr int NUM_SENSORS = 5;
  * ENABLE_FLEX_SENSORS      = 1
  */
 
-#define ENABLE_SENSOR_SIMULATION 1
-#define ENABLE_FLEX_SENSORS 0
+#define ENABLE_SENSOR_SIMULATION 0
+#define ENABLE_FLEX_SENSORS 1
 
 // Prevent conflicting sensor modes.
 #if ENABLE_SENSOR_SIMULATION && ENABLE_FLEX_SENSORS
@@ -197,27 +197,6 @@ void sensors_init(
         sensorData[i] = 0;
     }
 
-#if ENABLE_FLEX_SENSORS
-
-    // Set ADC resolution for physical sensors.
-    analogReadResolution(12);
-
-    // Configure all five sensor inputs.
-    for (int i = 0; i < NUM_SENSORS; ++i) {
-
-        pinMode(
-            pinIDsLeftToRight[i],
-            INPUT
-        );
-
-        analogSetPinAttenuation(
-            pinIDsLeftToRight[i],
-            ADC_11db
-        );
-    }
-
-#endif
-
     // Print initialization information.
     Serial.println();
     Serial.println("=== SENSOR INITIALIZATION ===");
@@ -261,6 +240,7 @@ void sensors_init(
 #endif
 
     Serial.println("=============================");
+    sensor_firmware_setup();
 }
 
 
@@ -348,34 +328,13 @@ void sensors_main(
         return;
     }
 
-    for (int i = 0; i < NUM_SENSORS; ++i) {
-
-        // Read voltage in millivolts.
-        uint32_t voltageMV = analogReadMilliVolts(
-            pinIDsLeftToRight[i]
-        );
-
-        // Convert millivolts into volts.
-        voltagesLeftToRight[i] =
-            static_cast<float>(voltageMV) / 1000.0f;
-
-        // Determine whether the finger is bent.
-        bool fingerBent;
-
-        if (BENT_WHEN_VOLTAGE_DECREASES) {
-
-            fingerBent =
-                voltageMV < FLEX_THRESHOLD_MV[i];
-
-        } else {
-
-            fingerBent =
-                voltageMV > FLEX_THRESHOLD_MV[i];
+    uint32_t* payload = sensor_firmware_main();
+    if (payload != nullptr) {
+        for (int i = 0; i < 5; i++) {
+            sensorData[i] = payload[i];
         }
-
-        // Store binary finger state.
-        sensorData[i] = fingerBent ? 1 : 0;
     }
+
 
     // --------------------------------------------------------
     // MODE C: SENSORS DISABLED

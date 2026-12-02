@@ -68,8 +68,8 @@
  * configurations.
  */
 
-#define GLOVE_IS_PRIMARY 1
-#define GLOVE_IS_RIGHT   1
+#define GLOVE_IS_PRIMARY 0
+#define GLOVE_IS_RIGHT   0
 
 
 // ============================================================
