@@ -40,6 +40,7 @@
 #include "sensors.h"
 #include "communication.h"
 #include "recognition.h"
+#include "client_endpoint.h"
 
 #define BAUDRATE 115200
 
@@ -199,6 +200,7 @@ void setup() {
 
     // The primary performs chord recognition.
     recognition_init();
+    client_endpoint_setup();
 
 #else
 
@@ -259,6 +261,8 @@ void loop() {
         latestPayload,
         peerFresh
     );
+
+    client_endpoint_main(latestPayload);
 
 #endif
 

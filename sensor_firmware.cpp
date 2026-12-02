@@ -1,6 +1,6 @@
 #include "sensor_firmware.h"
 
-#define BOARD_IS_S3 0
+#define BOARD_IS_S3 1
 
 uint8_t fingers[5];
 uint32_t payload[5];
